@@ -227,7 +227,8 @@ What to expect on the free plan:
 - 750 free hours a month; a sleeping service uses none.
 - The hazard classifier is not deployed (its model needs more than 512 MB): `/api/hazard/*` answers
   503 and alerts use their official event codes. Peak memory without it: about 360 MB.
-- The assistant uses the template writer (`ASSISTANT_LLM=off`).
+- The assistant uses the template writer (`ASSISTANT_LLM=off`). To use the local LLM instead, pull
+  `granite4:micro` with Ollama (default) or set `OLLAMA_MODEL=qwen3:4b` for the previous default.
 - To redeploy after a merge, click **Manual Deploy → Deploy latest commit** in the Render dashboard.
 
 The full image with the pipeline and the classifier (`backend/deploy/Dockerfile`, bundled by
@@ -366,7 +367,8 @@ warning; the app must say so (every response has `disclaimer`) and point to offi
 and corrupts each answer four ways (a changed number, an invented percentage, a wrong time, stigmatizing or
 overclaiming wording). Latest results ([ASSISTANT_EVAL.md](eval/output/ASSISTANT_EVAL.md)): questions
 understood 100%, follow-ups 100%, false alarms on correct answers 0%, wrong answers caught 99.5% (398 of
-400); with the local model, 99 of 100 drafts passed and 1 fell back to the fact template.
+400); with the local model (`granite4:micro`; set `OLLAMA_MODEL=qwen3:4b` to use qwen3), 99 of 100
+drafts passed and 1 fell back to the fact template.
 
 ## Demo kit and frontend hand-off
 

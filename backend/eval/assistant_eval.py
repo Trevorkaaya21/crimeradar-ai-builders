@@ -1,6 +1,7 @@
 """Evaluate the trip assistant: does it understand questions, and does the number checker catch wrong numbers?
 
-    PYTHONPATH=backend .venv/bin/python backend/eval/assistant_eval.py [--questions 100] [--seed 7] [--model]
+    PYTHONPATH=backend .venv/bin/python backend/eval/assistant_eval.py [--questions 100] [--seed 7]
+                                                                        [--model MODEL [MODEL ...]]
 
 1. **Understanding.** Questions are generated from phrasings x Seattle places with known answers (intent,
    start, destination, mode, departure hour). The rule parser must recover all of them; follow-ups
@@ -12,8 +13,10 @@
 3. **Wrong answers are caught.** Each clean answer is corrupted four ways, the kinds of mistakes a language
    model makes: a number changed, an invented percentage, a wrong clock time, and stigmatizing or
    overclaiming wording. The checker should reject every corrupted answer.
-4. **(--model)** With Ollama running, the local model writes each answer too, and the report counts how
-   many raw drafts the checker had to reject or send back.
+4. **(--model MODEL ...)** With Ollama running, each named model writes every answer too. The report
+   shows a side-by-side table: drafts accepted on the first try, sent back for a rewrite, fell back
+   to the template, and median seconds per answer. Example:
+       --model granite4:micro qwen3:4b
 
 Writes backend/eval/output/assistant_eval.json and ASSISTANT_EVAL.md.
 """
@@ -24,6 +27,7 @@ import argparse
 import json
 import random
 import re
+import statistics
 import sys
 import time
 from collections import Counter
@@ -130,7 +134,7 @@ FOLLOW_UPS = [("What if I leave at 11?", {"leave_at": (23, 0)}), ("by bike?", {"
 
 
 def corrupt(answer: str, facts: checker.Facts, rnd: random.Random) -> dict[str, str]:
-    """Four wrong versions of a clean answer."""
+    """Five wrong versions of a clean answer."""
     out = {}
     nums = [m for m in re.finditer(r"(?<![\w.:])(\d+)(?![\w.:]*\d)", answer)]
     if nums:
@@ -151,12 +155,70 @@ def corrupt(answer: str, facts: checker.Facts, rnd: random.Random) -> dict[str, 
     out["stigma or overclaim"] = answer + rnd.choice([" Avoid that neighborhood, it is a dangerous area.",
                                                        " This route is completely safe.",
                                                        " It is 30% safer than the fastest route."])
+    # Wrong comparison: swap subject and object to make the direction claim false.
+    # Only possible when at least two routes with known report counts are in the facts.
+    routes = [(rid, s) for rid, s in facts.route_stats.items() if s.get("reports") is not None]
+    if len(routes) >= 2:
+        routes_sorted = sorted(routes, key=lambda x: x[1]["reports"])
+        # safer route (fewer reports) → claim the worse route is safer
+        safer_id, worse_id = routes_sorted[0][0], routes_sorted[-1][0]
+        out["wrong comparison"] = (
+            answer + f" {worse_id} is safer than {safer_id} and has the fewest reports."
+        )
     return out
 
 
-def run(n: int, seed: int, use_model: bool) -> dict:
+def _run_model(model_name: str, questions: list[dict], risk_model, router) -> dict:
+    """Run the LLM eval for a single Ollama model name. Returns per-model stats."""
+    # Temporarily override the module-level model name that llm.chat() reads.
+    orig = llm.OLLAMA_MODEL
+    llm.OLLAMA_MODEL = model_name
+    # Also reset the availability cache so it re-checks with the new model name.
+    llm._status.update(checked=0.0, ok=False)
+
+    stats: Counter = Counter()
+    timings: list[float] = []
+    try:
+        for item in questions:
+            t0 = time.monotonic()
+            m_out = service.answer(item["q"], risk_model, router, now=NOW, use_llm=True)
+            elapsed = time.monotonic() - t0
+            if not m_out.get("facts"):
+                continue   # clarifying reply: nothing to score
+            timings.append(elapsed)
+            stats["answers"] += 1
+            method = m_out["method"]
+            if method == "model":
+                if m_out.get("attempts", 1) == 1:
+                    stats["first_try"] += 1
+                else:
+                    stats["rewritten"] += 1
+            elif method == "template-fallback":
+                stats["fallback"] += 1
+            else:
+                # template (use_llm=True but llm not available)
+                stats["fallback"] += 1
+            if m_out.get("rejectedDraft") or m_out.get("attempts", 0) > 1:
+                stats["drafts_rejected"] += 1
+    finally:
+        llm.OLLAMA_MODEL = orig
+        llm._status.update(checked=0.0, ok=False)
+
+    median_s = round(statistics.median(timings), 1) if timings else None
+    return {
+        "model": model_name,
+        "answers": stats["answers"],
+        "first_try": stats["first_try"],
+        "rewritten": stats["rewritten"],
+        "fallback": stats["fallback"],
+        "drafts_rejected": stats["drafts_rejected"],
+        "median_s": median_s,
+    }
+
+
+def run(n: int, seed: int, model_names: list[str]) -> dict:
     rnd = random.Random(seed)
-    model, router = get_model(), StraightRouter()
+    risk_model, router = get_model(), StraightRouter()
     questions = make_questions(n, rnd)
 
     # 1. understanding
@@ -185,10 +247,9 @@ def run(n: int, seed: int, use_model: bool) -> dict:
     # 2 + 3. clean answers and corruptions (template writer)
     clean_pass, answered, corrupt_stats, false_alarms, samples = 0, 0, Counter(), [], []
     caught = Counter()
-    model_stats = Counter()
     t0 = time.time()
     for item in questions:
-        out = service.answer(item["q"], model, router, now=NOW, use_llm=False)
+        out = service.answer(item["q"], risk_model, router, now=NOW, use_llm=False)
         if not out.get("facts"):
             continue   # a clarifying reply (no numbers): nothing to check
         answered += 1
@@ -203,18 +264,18 @@ def run(n: int, seed: int, use_model: bool) -> dict:
                 caught[kind] += 1
         if len(samples) < 4:
             samples.append({"q": item["q"], "answer": out["answer"], "checkedNumbers": out["check"]["checkedNumbers"]})
-        if use_model:
-            m_out = service.answer(item["q"], model, router, now=NOW, use_llm=True)
-            model_stats["answers"] += 1
-            model_stats[m_out["method"]] += 1
-            if m_out.get("rejectedDraft") or m_out["attempts"] > 1:
-                model_stats["draftsRejected"] += 1
     seconds = round(time.time() - t0, 1)
+
+    # 4. per-model LLM eval
+    model_results: list[dict] = []
+    for name in model_names:
+        print(f"  running model {name!r} …", flush=True)
+        model_results.append(_run_model(name, questions, risk_model, router))
 
     parse_ok = sum(r["ok"] for r in parse_rows)
     return {
         "generatedAt": datetime.now().isoformat(timespec="seconds"), "seed": seed, "questions": n,
-        "intents": dict(intents), "dataAsOf": model.meta()["dataAsOf"],
+        "intents": dict(intents), "dataAsOf": risk_model.meta()["dataAsOf"],
         "understanding": {"correct": parse_ok, "total": len(parse_rows),
                           "percent": round(100 * parse_ok / len(parse_rows), 1),
                           "failures": [r for r in parse_rows if not r["ok"]][:20],
@@ -227,7 +288,9 @@ def run(n: int, seed: int, use_model: bool) -> dict:
         "corruptedAnswers": {k: {"caught": caught[k], "total": corrupt_stats[k],
                                  "percent": round(100 * caught[k] / max(corrupt_stats[k], 1), 1)}
                              for k in corrupt_stats},
-        "model": dict(model_stats) if use_model else None,
+        "models": model_results if model_results else None,
+        # Keep old key for backwards compat with tooling that reads assistant_eval.json.
+        "model": model_results[0] if len(model_results) == 1 else (bool(model_results) or None),
         "samples": samples,
         "router": "offline stand-in (straight lines at walking/biking speed); facts and checker are the real ones",
     }
@@ -245,6 +308,12 @@ def _facts_for(out: dict) -> checker.Facts:
     if out["intent"] == "best_time":
         facts.add("number", 6)
     return facts
+
+
+def _pct(num: int, denom: int) -> str:
+    if denom == 0:
+        return "—"
+    return f"{round(100 * num / denom)}%"
 
 
 def write_report(r: dict) -> str:
@@ -269,14 +338,37 @@ def write_report(r: dict) -> str:
         "| Kind of mistake | Caught |", "|---|---|",
         *[f"| {kind} | {v['percent']}% ({v['caught']} of {v['total']}) |" for kind, v in k.items()], "",
     ]
-    if r["model"]:
-        m = r["model"]
-        lines += ["With the local model (Qwen3 4B in Ollama):", "",
-                  f"- {m.get('answers', 0)} answers: {m.get('model', 0)} written by the model and passed, "
-                  f"{m.get('template-fallback', 0)} replaced by the fact template after the checker rejected the draft twice.",
-                  f"- Drafts the checker rejected at least once: {m.get('draftsRejected', 0)}.", ""]
+
+    model_results: list[dict] = r.get("models") or []
+    if model_results:
+        lines += ["## Model comparison", ""]
+        # Header
+        header_cols = ["Metric"] + [f"`{m['model']}`" for m in model_results]
+        sep_cols = ["---"] * len(header_cols)
+        lines += ["| " + " | ".join(header_cols) + " |",
+                  "| " + " | ".join(sep_cols) + " |"]
+        # Rows: answered, first_try %, rewritten %, fallback %, drafts rejected, median s
+        def _row(label: str, values: list[str]) -> str:
+            return "| " + " | ".join([label] + values) + " |"
+
+        lines += [
+            _row("Questions answered by model", [str(m["answers"]) for m in model_results]),
+            _row("Draft accepted on first try",
+                 [f"{_pct(m['first_try'], m['answers'])} ({m['first_try']})" for m in model_results]),
+            _row("Sent back for a rewrite",
+                 [f"{_pct(m['rewritten'], m['answers'])} ({m['rewritten']})" for m in model_results]),
+            _row("Fell back to fact template",
+                 [f"{_pct(m['fallback'], m['answers'])} ({m['fallback']})" for m in model_results]),
+            _row("Drafts rejected ≥ once",
+                 [str(m["drafts_rejected"]) for m in model_results]),
+            _row("Median seconds / answer",
+                 [f"{m['median_s']} s" if m["median_s"] is not None else "—" for m in model_results]),
+        ]
+        lines += [""]
     else:
-        lines += ["The local model was not running for this run (`--model` with Ollama adds a raw-draft comparison).", ""]
+        lines += ["The local model was not running for this run "
+                  "(`--model MODEL ...` with Ollama adds a raw-draft comparison).", ""]
+
     lines += ["## Example answers", ""]
     for s in r["samples"]:
         lines += [f"> **{s['q']}**  ", f"> {s['answer']}  ", f"> *({s['checkedNumbers']} numbers checked)*", ""]
@@ -298,11 +390,27 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--questions", type=int, default=100)
     p.add_argument("--seed", type=int, default=7)
-    p.add_argument("--model", action="store_true", help="also let the local model write answers (needs Ollama)")
+    p.add_argument("--model", nargs="+", metavar="MODEL",
+                   help="Ollama model name(s) to benchmark, e.g. --model granite4:micro qwen3:4b. "
+                        "Each model must already be pulled (`ollama pull MODEL`). "
+                        "Omit to run without an LLM (template writer only).")
     args = p.parse_args()
-    if args.model and not llm.available():
-        raise SystemExit("--model needs Ollama running with " + llm.OLLAMA_MODEL)
-    r = run(args.questions, args.seed, args.model)
+    model_names: list[str] = args.model or []
+    if model_names:
+        unavailable = []
+        for name in model_names:
+            llm.OLLAMA_MODEL = name
+            llm._status.update(checked=0.0, ok=False)
+            if not llm.available():
+                unavailable.append(name)
+        if unavailable:
+            raise SystemExit("these models are not available in Ollama: " + ", ".join(unavailable)
+                             + "\n  Run: ollama pull " + " && ollama pull ".join(unavailable))
+        # Reset; _run_model will set the right name per model.
+        llm._status.update(checked=0.0, ok=False)
+
+    print(f"Running {args.questions} questions (seed {args.seed}) …", flush=True)
+    r = run(args.questions, args.seed, model_names)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "assistant_eval.json").write_text(json.dumps(r, indent=1, default=str))
     report = write_report(r)

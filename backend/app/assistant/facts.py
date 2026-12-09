@@ -51,6 +51,13 @@ def route_facts(plan: dict, origin: str, destination: str) -> tuple[dict, Facts]
         for o in ev.get("topOffenses", []):
             f.add("count", o["count"])
             f.add("number", o["count"])
+        # Per-route stats for the comparison checker.
+        f.route_stats[r["id"]] = {
+            "reports":    ev.get("incidents"),
+            "minutes":    r["minutes"],
+            "distanceKm": r["distanceKm"],
+            "score":      r["score"],
+        }
         routes.append({k: r[k] for k in ("id", "tags", "minutes", "extraMinutes", "distanceKm", "arriveAt",
                                            "withinLimit", "exposureVsFastestPercent", "score", "level")}
                       | {"reportsAlongRoute": ev.get("incidents"), "reportsWindow": ev.get("window"),

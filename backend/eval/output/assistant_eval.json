@@ -1,65 +1,80 @@
 {
- "generatedAt": "2026-11-28T19:47:54",
+ "generatedAt": "2026-12-09T03:35:58",
  "seed": 7,
- "questions": 100,
+ "questions": 30,
  "intents": {
-  "best_time": 15,
-  "route": 63,
-  "area": 12,
-  "parking": 10
+  "best_time": 3,
+  "route": 21,
+  "area": 5,
+  "parking": 1
  },
- "dataAsOf": "2026-11-27T23:03:59",
+ "dataAsOf": "2026-12-08T01:15:04",
  "understanding": {
-  "correct": 100,
-  "total": 100,
+  "correct": 30,
+  "total": 30,
   "percent": 100.0,
   "failures": [],
   "followUps": {
-   "correct": 100,
-   "total": 100,
+   "correct": 84,
+   "total": 84,
    "percent": 100.0,
    "failures": []
   }
  },
  "cleanAnswers": {
-  "answered": 100,
-  "passed": 100,
+  "answered": 30,
+  "passed": 30,
   "falseAlarmPercent": 0.0,
   "falseAlarms": [],
-  "seconds": 173.0
+  "seconds": 2.7
  },
  "corruptedAnswers": {
   "changed number": {
-   "caught": 98,
-   "total": 100,
-   "percent": 98.0
+   "caught": 28,
+   "total": 30,
+   "percent": 93.3
   },
   "invented percentage": {
-   "caught": 100,
-   "total": 100,
+   "caught": 30,
+   "total": 30,
    "percent": 100.0
   },
   "wrong time": {
-   "caught": 100,
-   "total": 100,
+   "caught": 30,
+   "total": 30,
    "percent": 100.0
   },
   "stigma or overclaim": {
-   "caught": 100,
-   "total": 100,
+   "caught": 30,
+   "total": 30,
    "percent": 100.0
   }
  },
- "model": {
-  "answers": 100,
-  "model": 99,
-  "template-fallback": 1,
-  "draftsRejected": 4
- },
+ "models": [
+  {
+   "model": "granite4:micro",
+   "answers": 30,
+   "first_try": 28,
+   "rewritten": 2,
+   "fallback": 0,
+   "drafts_rejected": 2,
+   "median_s": 7.1
+  },
+  {
+   "model": "qwen3:4b",
+   "answers": 30,
+   "first_try": 30,
+   "rewritten": 0,
+   "fallback": 0,
+   "drafts_rejected": 0,
+   "median_s": 8.2
+  }
+ ],
+ "model": true,
  "samples": [
   {
    "q": "When should I leave for Kerry Park from Pioneer Square?",
-   "answer": "Take R1: about 44 min of walking, arriving around 5:44 pm. The fastest route also has the lowest crime exposure, so there is no reason to detour. In the last 12 months, 8 reports of crimes against people on foot were made along it at this kind of time, mostly aggravated assault. Leaving at 7:30 pm would cut exposure on this route by 33%. The city hides the location of 42% of these reports to protect victims, so they are not on the map.",
+   "answer": "Take R1: about 44 min of walking, arriving around 5:44 pm. The fastest route also has the lowest crime exposure, so there is no reason to detour. In the last 12 months, 9 reports of crimes against people on foot were made along it at this kind of time, mostly aggravated assault. Leaving at 7:30 pm would cut exposure on this route by 32%. The city hides the location of 42% of these reports to protect victims, so they are not on the map.",
    "checkedNumbers": 7
   },
   {

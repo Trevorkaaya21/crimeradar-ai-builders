@@ -210,3 +210,112 @@ def test_follow_up_about_the_mode_is_not_a_place():
 def test_place_names_with_park_and_area_questions(text, intent, dest):
     s = parse_rules(text, NOW)
     assert s.intent == intent and s.destination == dest
+
+
+# ---------------------------------------------------------------------------
+# Comparison checker tests
+# R1: 9 reports, 34 min, 2.4 km, score 72
+# R2: 13 reports, 41 min, 2.9 km, score 58
+# (R1 is safer / faster / shorter / higher-score than R2)
+# ---------------------------------------------------------------------------
+
+def _facts_with_routes() -> Facts:
+    """Facts for two routes where R1 is safer, faster, shorter and higher-score than R2."""
+    f = _facts()
+    # R1: fewer reports (9), faster (34 min), shorter (2.4 km), better score (72)
+    f.route_stats["R1"] = {"reports": 9,  "minutes": 34.0, "distanceKm": 2.4, "score": 72}
+    # R2: more reports (13), slower (41 min), longer (2.9 km), worse score (58)
+    f.route_stats["R2"] = {"reports": 13, "minutes": 41.0, "distanceKm": 2.9, "score": 58}
+    f.add("count", 13)
+    f.add("minutes", 41)
+    f.add("km", 2.9)
+    f.add("score", 58)
+    return f
+
+
+# -- correct comparisons: must pass -----------------------------------------
+
+@pytest.mark.parametrize("text", [
+    # R1 IS safer/faster/shorter — all correct
+    "Take R1: it is safer than R2.",
+    "R1 has fewer reports than R2.",
+    "R1 is faster than R2.",
+    "R1 is shorter than R2.",
+    "R2 is slower than R1.",
+    "R2 has more reports than R1.",
+    # superlatives — R1 is the min-reports and min-minutes route
+    "R1 has the fewest reports.",
+    "R1 is the fastest route.",
+    "R2 has the most reports.",
+    # "not as safe/fast" — R2 is not as safe/fast as R1 (R2 worse → correct)
+    "R2 is not as safe as R1.",
+    "R2 is not as fast as R1.",
+    # original prompt example: 9 < 13 so R1 IS safer than R2
+    "R1 has 9 reports. It's safer than R2 (13 reports).",
+])
+def test_checker_accepts_correct_comparisons(text):
+    r = check(text, _facts_with_routes())
+    assert r.passed, f"should pass but got unsupported={r.unsupported!r}: {text!r}"
+
+
+# -- wrong comparisons: must fail -------------------------------------------
+
+@pytest.mark.parametrize("text, snippet", [
+    # R1 has fewer reports (9 < 13), so "R2 is safer than R1" is wrong
+    ("R2 is safer than R1.", "safer"),
+    ("R1 has more reports than R2.", "more reports"),
+    # R1 is faster (34 < 41 min), so "R2 is faster than R1" is wrong
+    ("R2 is faster than R1.", "faster"),
+    # R1 is shorter (2.4 < 2.9 km), so "R2 is shorter than R1" is wrong
+    ("R2 is shorter than R1.", "shorter"),
+    # Superlative: R2 has the most reports (13 > 9), not the fewest
+    ("R2 has the fewest reports.", "fewest"),
+    # R1 is the fastest (34 < 41), not R2
+    ("R2 is the fastest route.", "fastest"),
+    # "not as safe as" with wrong direction: R1 (9 reports) is NOT less safe than R2 (13 reports)
+    ("R1 is not as safe as R2.", "not as safe as"),
+])
+def test_checker_rejects_wrong_comparisons(text, snippet):
+    r = check(text, _facts_with_routes())
+    assert not r.passed, f"should fail: {text!r}"
+    assert any(snippet in u for u in r.unsupported), \
+        f"expected {snippet!r} in unsupported, got {r.unsupported!r}"
+
+
+def test_checker_rejects_prompt_example():
+    """Prompt example: R1 (9) is safer than R2 (13) is correct, but
+    'not as safe as R3 (20 reports)' is wrong on two counts:
+      – R3 is not a known route (caught by route-id check)
+      – R1 (9 reports) is actually safer than a hypothetical R3, not less safe
+    The checker catches it because R3 is unknown."""
+    text = "R1 has 9 reports. It's safer than R2 (13 reports) but not as safe as R3 (20 reports)."
+    r = check(text, _facts_with_routes())
+    assert not r.passed
+    # R3 is unknown → flagged by route-id check
+    assert any("R3" in u for u in r.unsupported), r.to_dict()
+
+
+def test_comparison_check_skipped_without_route_stats():
+    """When no route_stats are populated (area/parking answers), comparisons are not checked."""
+    f = _facts()   # no route_stats
+    r = check("R2 is safer than R1.", f)
+    # R1/R2 are both in route_ids so no unsupported route-id error,
+    # but without route_stats the comparison is not flagged either.
+    assert r.passed
+
+
+def test_comparison_check_skipped_when_data_missing():
+    """If a route's reports field is None, that dimension is skipped."""
+    f = _facts_with_routes()
+    f.route_stats["R1"]["reports"] = None
+    f.route_stats["R2"]["reports"] = None
+    # Can't evaluate the comparison → should pass
+    r = check("R2 is safer than R1.", f)
+    assert r.passed
+
+
+def test_comparison_in_feedback():
+    r = check("R2 is safer than R1.", _facts_with_routes())
+    assert not r.passed
+    assert "FACTS" in r.feedback()
+

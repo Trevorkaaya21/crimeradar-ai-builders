@@ -1,6 +1,0 @@
-[
-  {"cad_event_number": "2026000354279", "cad_event_original_time_queued": "2026-11-29T23:06:33.000", "initial_call_type": "SHOTS HEARD - IN PROGRESS", "final_call_type": "SUSPICIOUS CIRCUM. - SUSPICIOUS PERSON", "priority": "1", "dispatch_latitude": "47.59367116", "dispatch_longitude": "-122.31556672", "dispatch_neighborhood": "NORTH BEACON HILL"},
-  {"cad_event_number": "2026000354280", "cad_event_original_time_queued": "2026-11-29T22:40:00.000", "initial_call_type": "SHOPLIFT - THEFT", "priority": "3", "dispatch_latitude": "47.6101", "dispatch_longitude": "-122.3421", "dispatch_neighborhood": "DOWNTOWN COMMERCIAL"},
-  {"cad_event_number": "2026000354281", "cad_event_original_time_queued": "2026-11-29T22:10:00.000", "initial_call_type": "DV - ARGUMENTS, DISTURBANCE (NO ARREST)", "priority": "2", "dispatch_latitude": "47.62", "dispatch_longitude": "-122.32", "dispatch_neighborhood": "CAPITOL HILL"},
-  {"cad_event_number": "2026000354282", "cad_event_original_time_queued": "2026-11-29T21:55:00.000", "initial_call_type": "ROBBERY (INCL STRONG ARM)", "priority": "1", "dispatch_latitude": "-1", "dispatch_longitude": "-1", "dispatch_neighborhood": "UNKNOWN"}
-]

@@ -1,9 +1,0 @@
-# A local DuckDB file is the warehouse: free, no server, and fast enough for millions of rows.
-# Paths are relative to the repo root, where `make` runs dbt.
-crimeradar:
-  target: dev
-  outputs:
-    dev:
-      type: duckdb
-      path: "{{ env_var('CRIMERADAR_DATA_DIR', 'data') }}/warehouse/crimeradar.duckdb"
-      threads: 4

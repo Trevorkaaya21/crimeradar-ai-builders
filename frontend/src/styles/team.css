@@ -1,4 +1,4 @@
-/* The screens that run on the team API (Raj's backend): Home, the crime map, Go somewhere, Parking and Ask, and the note about the server.
+/* The screens that run on the team API: Home, the crime map, Go somewhere, Parking and Ask, and the note about the server.
    Colors and shapes come from the theme variables. This file is loaded last, so it wins when a rule here has the same weight as an older one. */
 
 /* ---------- The tabs: seven of them ---------- */

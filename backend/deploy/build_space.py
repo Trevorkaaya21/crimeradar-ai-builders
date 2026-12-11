@@ -98,7 +98,7 @@ def upload(space: str, private: bool) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--upload", action="store_true", help="upload the bundle to the Space")
-    p.add_argument("--space", default=None, help="<hf-user>/<space-name>, for example raj/crimeradar-api")
+    p.add_argument("--space", default=None, help="<hf-user>/<space-name>, for example myuser/crimeradar-api")
     p.add_argument("--private", action="store_true", help="create the Space as private")
     args = p.parse_args()
     build()

@@ -1,42 +1,53 @@
 {
- "generatedAt": "2026-12-11T00:22:01",
+ "generatedAt": "2026-12-11T01:26:53",
  "seed": 7,
  "points": 100,
  "sampledPoints": 100,
  "gridBuilt": true,
  "template": {
   "plans": 100,
-  "first_try": 0,
-  "rewritten": 0,
-  "fallback": 100,
-  "drafts_rejected": 0,
+  "first_try": 73,
+  "rewritten": 7,
+  "fallback": 20,
+  "drafts_rejected": 27,
   "names_safe_place": 100,
-  "median_s": 0.0
+  "median_s": 15.7
  },
- "models": null,
+ "models": [
+  {
+   "model": "granite4:micro",
+   "plans": 100,
+   "first_try": 80,
+   "rewritten": 7,
+   "fallback": 13,
+   "drafts_rejected": 20,
+   "names_safe_place": 100,
+   "median_s": 14.5
+  }
+ ],
  "samples": [
   {
    "lat": 47.645,
    "lng": -122.4015,
    "topHazard": "tsunami",
-   "method": "template",
-   "plan": "This location has Tsunami at low exposure (score 0 out of 100) and Flood at low exposure (score 0 out of 100). Before an event: keep a 72-hour emergency kit with water, food and first aid supplies. If you feel a strong earthquake near the coast or get a tsunami warning, go on foot to high ground or ",
+   "method": "model",
+   "plan": "The top risks in Seattle include a low-scoring tsunami (score 0) and flood (score 0), both posing minimal threat due to the city's elevation. For immediate preparation, ensure you have a clear path to the West Magnolia Playfield Emergency Hub, which is about 6 minutes on foot. During an event, prior",
    "checklistItems": 12
   },
   {
    "lat": 47.517,
    "lng": -122.2545,
    "topHazard": "flood",
-   "method": "template",
-   "plan": "This location has Flood at moderate exposure (score 33 out of 100) and Earthquake at moderate exposure (score 38 out of 100). Before an event: keep a 72-hour emergency kit with water, food and first aid supplies. Move to higher ground before water rises. Never walk or drive through flood water. In h",
+   "method": "model",
+   "plan": "The top risks in Seattle include a moderate flood hazard with a score of 33, located about 704 meters from your home and a moderate earthquake hazard with a score of 38. For flood risks, move to higher ground immediately before water levels rise, avoiding any paths through flood waters and staying c",
    "checklistItems": 12
   },
   {
    "lat": 47.529,
    "lng": -122.3205,
    "topHazard": "earthquake",
-   "method": "template",
-   "plan": "This location has Earthquake at high exposure (score 64 out of 100) and Volcano at high exposure (score 54 out of 100). Before an event: keep a 72-hour emergency kit with water, food and first aid supplies. Drop, cover and hold on during shaking. Afterwards go to open ground away from buildings, pow",
+   "method": "model",
+   "plan": "The top risks in Seattle include earthquakes with a score of 64 out of 100, indicating high danger, and volcanoes with a score of 54 out of 100, also indicating high danger. For earthquakes, prepare by knowing the safest areas, such as the New Holly Lucky Garden P-Patch Emergency Hub, which is about",
    "checklistItems": 12
   }
  ]

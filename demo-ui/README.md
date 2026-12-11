@@ -1,6 +1,6 @@
 # CrimeRadar demo UI (temporary)
 
-**Replaced:** the link https://rajryadav4.github.io/crimeradar-demo/ now serves the team app in [`frontend/`](../frontend).
+**Replaced:** this stand-in is superseded by the team app in [`frontend/`](../frontend).
 This stand-in is kept for reference and can still be run locally (below).
 
 A map-first web app for showcase demos of the CrimeRadar API, while the team app in

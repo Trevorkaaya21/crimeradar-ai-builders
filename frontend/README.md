@@ -1,7 +1,6 @@
 # CrimeRadar frontend
 
-**Live:** https://rajryadav4.github.io/crimeradar-demo/ (GitHub Pages, free; installable, see below) · saved answers: add `?demo=1`.
-To update it: `npx vite build --base=/crimeradar-demo/`, then copy `dist/` into the `rajryadav4/crimeradar-demo` repository and push.
+**Live:** hosted free on GitHub Pages; installable — see below · saved answers: add `?demo=1`.
 
 The CrimeRadar app: a map of Seattle with a panel on the left. It runs on the CrimeRadar API in `backend/`.
 You choose a time and a lens, and the map shows the risk of each block. You plan a trip, find parking or ask a question in plain words.
@@ -138,4 +137,4 @@ Type: Fraunces and Atkinson Hyperlegible Next, from Fontsource (SIL Open Font Li
 Voice: Kokoro-82M by hexgrad (Apache-2.0), run with kokoro-js and Transformers.js (Apache-2.0). Ear: Whisper tiny.en by OpenAI (MIT).
 Map: MapLibre GL JS (BSD-3-Clause), OpenFreeMap, OpenMapTiles, OpenStreetMap contributors (ODbL), terrain from Mapzen and AWS Terrain Tiles.
 Crime reports: Seattle Police Department open data (through the API).
-The API client, the saved answers and the simulator page came from Raj Ranjit Yadav's demo UI.
+The API client, the saved answers and the simulator page came from the demo UI.

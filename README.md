@@ -22,7 +22,7 @@ Everything runs on **free, open data and open-source software**. No paid APIs, n
 **Try the live API:** [crimeradar-0dvf.onrender.com/docs](https://crimeradar-0dvf.onrender.com/docs)
 (interactive docs; data freshness at [/api/data/status](https://crimeradar-0dvf.onrender.com/api/data/status)).
 It runs on a free plan that sleeps when idle, so the first visit after a quiet spell takes about a minute.
-**Open the app:** [rajryadav4.github.io/crimeradar-demo](https://rajryadav4.github.io/crimeradar-demo/), the team app from [frontend/](frontend/), hosted free on GitHub Pages
+**Open the app:** the team app from [frontend/](frontend/), hosted free on GitHub Pages
 (add `?demo=1` for the saved answers, with no server). **Install it like an app:** on iPhone or iPad, open it in Safari and tap
 Share, then Add to Home Screen; on Android, Chrome's menu, then Install app. The earlier stand-in UI is kept in [demo-ui/](demo-ui/).
 
@@ -465,4 +465,4 @@ app on MapLibre with WCAG-checked colors and keyboard use.
 
 ## Team
 
-Raj Ranjit Yadav (B: backend and AI), Trevor Kkaaya, Purvesha Kolhe.
+Trevor Kkaaya.

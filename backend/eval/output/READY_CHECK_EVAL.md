@@ -6,20 +6,30 @@
 |---|---|
 | Plans sampled | **100** |
 | Names a safe place for the top hazard | **100%** (100 of 100) |
-| Median seconds / plan (template writer) | **0.0 s** |
+| Median seconds / plan (template writer) | **15.7 s** |
 
-The local model was not running for this run (`--model MODEL ...` with Ollama adds a raw-draft comparison).
+## Model comparison
+
+| Metric | Template (no LLM) | `granite4:micro` |
+| --- | --- | --- |
+| Plans produced | 100 | 100 |
+| Draft accepted on first try | 73% (73) | 80% (80) |
+| Sent back for a rewrite | 7% (7) | 7% (7) |
+| Fell back to fact template | 20% (20) | 13% (13) |
+| Drafts rejected ≥ once | 27 | 20 |
+| Names a safe place (top hazard) | 100% | 100% |
+| Median seconds / plan | 15.7 s | 14.5 s |
 
 ## Sample plans
 
-> **(47.645, -122.4015)** — top hazard: tsunami, method: `template`, checklist items: 12  
-> This location has Tsunami at low exposure (score 0 out of 100) and Flood at low exposure (score 0 out of 100). Before an event: keep a 72-hour emergency kit with water, food and first aid supplies. If you feel a strong earthquake near the coast or get a tsunami warning, go on foot to high ground or 
+> **(47.645, -122.4015)** — top hazard: tsunami, method: `model`, checklist items: 12  
+> The top risks in Seattle include a low-scoring tsunami (score 0) and flood (score 0), both posing minimal threat due to the city's elevation. For immediate preparation, ensure you have a clear path to the West Magnolia Playfield Emergency Hub, which is about 6 minutes on foot. During an event, prior
 
-> **(47.517, -122.2545)** — top hazard: flood, method: `template`, checklist items: 12  
-> This location has Flood at moderate exposure (score 33 out of 100) and Earthquake at moderate exposure (score 38 out of 100). Before an event: keep a 72-hour emergency kit with water, food and first aid supplies. Move to higher ground before water rises. Never walk or drive through flood water. In h
+> **(47.517, -122.2545)** — top hazard: flood, method: `model`, checklist items: 12  
+> The top risks in Seattle include a moderate flood hazard with a score of 33, located about 704 meters from your home and a moderate earthquake hazard with a score of 38. For flood risks, move to higher ground immediately before water levels rise, avoiding any paths through flood waters and staying c
 
-> **(47.529, -122.3205)** — top hazard: earthquake, method: `template`, checklist items: 12  
-> This location has Earthquake at high exposure (score 64 out of 100) and Volcano at high exposure (score 54 out of 100). Before an event: keep a 72-hour emergency kit with water, food and first aid supplies. Drop, cover and hold on during shaking. Afterwards go to open ground away from buildings, pow
+> **(47.529, -122.3205)** — top hazard: earthquake, method: `model`, checklist items: 12  
+> The top risks in Seattle include earthquakes with a score of 64 out of 100, indicating high danger, and volcanoes with a score of 54 out of 100, also indicating high danger. For earthquakes, prepare by knowing the safest areas, such as the New Holly Lucky Garden P-Patch Emergency Hub, which is about
 
 ## Method and limits
 

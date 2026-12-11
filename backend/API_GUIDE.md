@@ -102,4 +102,4 @@ zones (GeoJSON), the person's status, a safe `destination`, a `route` that avoid
 "Data as of …" somewhere in the app. Crime data refreshes daily; the newest 14 days are left out because
 reports are still arriving.
 
-The team app that uses all of this is in [`frontend/`](../frontend/), live at https://rajryadav4.github.io/crimeradar-demo/.
+The team app that uses all of this is in [`frontend/`](../frontend/).

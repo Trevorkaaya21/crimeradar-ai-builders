@@ -35,6 +35,7 @@ const ITEMS: { view: View; icon: string; label: string; short: string }[] = [
   { view: 'walk', icon: 'walk', label: 'Walk with me', short: 'Walk' },
   { view: 'places', icon: 'shield', label: 'Safe places', short: 'Safe' },
   { view: 'alerts', icon: 'bell', label: 'Alerts', short: 'Alerts' },
+  { view: 'ready-check', icon: 'check', label: 'Ready check', short: 'Ready' },
 ];
 
 export default function NavDock({ view, onView, onHome, alertCount, walk, call, hidden }: Props) {

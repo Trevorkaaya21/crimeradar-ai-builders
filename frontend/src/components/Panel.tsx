@@ -20,6 +20,7 @@ const TITLES: Partial<Record<View, { title: string; sub: string; icon: string }>
   assistant: { title: 'Ask CrimeRadar', sub: 'Ask about a trip in plain words', icon: 'message' },
   places: { title: 'Safe places', sub: 'Find a safe place close to you', icon: 'shield' },
   alerts: { title: 'Alerts', sub: 'See warnings near you', icon: 'bell' },
+  'ready-check': { title: 'Ready check', sub: 'Is your household prepared?', icon: 'check' },
 };
 
 /** Where the data comes from right now: the live API, the saved demo answers, or nothing (the API is asleep or down). */

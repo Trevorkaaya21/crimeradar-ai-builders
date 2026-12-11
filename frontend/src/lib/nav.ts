@@ -4,7 +4,7 @@
 // Trip guidance is a flow: it adds one entry, and ending it removes that entry. Pure functions, so they can be tested
 // (tests/nav.test.ts).
 
-export type View = 'home' | 'explore' | 'directions' | 'parking' | 'assistant' | 'alerts' | 'places' | 'trip' | 'walk';
+export type View = 'home' | 'explore' | 'directions' | 'parking' | 'assistant' | 'alerts' | 'places' | 'trip' | 'walk' | 'ready-check';
 export type HistoryOp = 'none' | 'push' | 'replace' | 'back';
 
 /** The screen the app opens on, and the one Back returns to: From and To on the map. ('home' is an old link to it.) */

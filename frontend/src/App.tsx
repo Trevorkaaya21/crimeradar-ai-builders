@@ -19,6 +19,7 @@ import Panel from './components/Panel';
 import ParkingView, { initialPark, type ParkState } from './components/parking/ParkingView';
 import PlacesView from './components/places/PlacesView';
 import { ServerBanner } from './components/ServerBanner';
+import ReadyCheckView from './components/survival/ReadyCheckView';
 import SurvivalView from './components/survival/SurvivalView';
 import { useCompanion } from './components/companion/useCompanion';
 import TopBar from './components/TopBar';
@@ -52,7 +53,7 @@ import {
 import { guidanceSteps, levelSpans, routeCoords } from './lib/trip';
 import { clockText, secondsLeft } from './lib/walk';
 
-const VIEWS: View[] = ['explore', 'directions', 'parking', 'assistant', 'alerts', 'places', 'trip', 'walk'];
+const VIEWS: View[] = ['explore', 'directions', 'parking', 'assistant', 'alerts', 'places', 'trip', 'walk', 'ready-check'];
 // The app opens on Home: the map with the From and To bar (Go somewhere). An old link to #/home opens it too.
 const viewFromHash = (): View => {
   const v = location.hash.replace(/^#\/?/, '') as View;
@@ -422,6 +423,9 @@ export default function App() {
                 {view === 'places' && (
                   <PlacesView hazard={shownPlacesHazard} onHazard={setPlacesHazard} nearest={nearest} areas={safeAreas}
                     onRoute={routeTo} placesNote={overlays.placesNote} attribution={nearest.attribution ?? overlays.placesAttribution} />
+                )}
+                {view === 'ready-check' && (
+                  <ReadyCheckView onRoute={(to) => { routeTo(to); go('directions'); }} />
                 )}
               </Panel>
             )}

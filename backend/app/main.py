@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import alerts_store, config, data_download, data_refresh, outlook_store, privacy
-from .routers import alerts, assistant, data, hazard, hazard_zones, outlook, reports, routes, safe_places, simulate
+from .routers import alerts, assistant, data, hazard, hazard_zones, outlook, ready_check, reports, routes, safe_places, simulate
 
 privacy.install()
 
@@ -67,4 +67,5 @@ app.include_router(alerts.router, prefix="/api")
 app.include_router(hazard.router, prefix="/api")
 app.include_router(outlook.router, prefix="/api")
 app.include_router(data.router, prefix="/api")
+app.include_router(ready_check.router, prefix="/api")
 app.include_router(reports.router, prefix="/api")

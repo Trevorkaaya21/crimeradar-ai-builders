@@ -1,0 +1,43 @@
+{
+ "generatedAt": "2026-12-11T00:22:01",
+ "seed": 7,
+ "points": 100,
+ "sampledPoints": 100,
+ "gridBuilt": true,
+ "template": {
+  "plans": 100,
+  "first_try": 0,
+  "rewritten": 0,
+  "fallback": 100,
+  "drafts_rejected": 0,
+  "names_safe_place": 100,
+  "median_s": 0.0
+ },
+ "models": null,
+ "samples": [
+  {
+   "lat": 47.645,
+   "lng": -122.4015,
+   "topHazard": "tsunami",
+   "method": "template",
+   "plan": "This location has Tsunami at low exposure (score 0 out of 100) and Flood at low exposure (score 0 out of 100). Before an event: keep a 72-hour emergency kit with water, food and first aid supplies. If you feel a strong earthquake near the coast or get a tsunami warning, go on foot to high ground or ",
+   "checklistItems": 12
+  },
+  {
+   "lat": 47.517,
+   "lng": -122.2545,
+   "topHazard": "flood",
+   "method": "template",
+   "plan": "This location has Flood at moderate exposure (score 33 out of 100) and Earthquake at moderate exposure (score 38 out of 100). Before an event: keep a 72-hour emergency kit with water, food and first aid supplies. Move to higher ground before water rises. Never walk or drive through flood water. In h",
+   "checklistItems": 12
+  },
+  {
+   "lat": 47.529,
+   "lng": -122.3205,
+   "topHazard": "earthquake",
+   "method": "template",
+   "plan": "This location has Earthquake at high exposure (score 64 out of 100) and Volcano at high exposure (score 54 out of 100). Before an event: keep a 72-hour emergency kit with water, food and first aid supplies. Drop, cover and hold on during shaking. Afterwards go to open ground away from buildings, pow",
+   "checklistItems": 12
+  }
+ ]
+}

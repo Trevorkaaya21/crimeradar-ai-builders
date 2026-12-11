@@ -107,3 +107,164 @@
   .hl-track { margin: 0 -14px; padding-inline: 14px; scroll-padding-inline: 14px; }
   .hl-card { flex-basis: min(280px, 82%); }
 }
+
+/* ---------- Ready Check panel (components/survival/ReadyCheckView.tsx) ---------- */
+.rc-view { padding-bottom: 8px; }
+.rc-view .section-title { margin-bottom: 8px; }
+
+/* Location row: address combobox + My location button side by side */
+.rc-loc-row { display: flex; gap: 8px; align-items: flex-start; }
+.rc-loc-row .place-field.rc-addr-field { flex: 1; min-width: 0; }
+.rc-addr-field { position: relative; }
+
+/* Household toggles: a row of chips */
+.rc-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Offline cache banner */
+.rc-offline-banner {
+  display: flex; align-items: flex-start; gap: 8px; margin-top: 12px;
+  padding: 10px 12px; border-radius: 12px; background: var(--elevated-bg);
+  color: var(--elevated-ink); font-size: 13px; font-weight: 550;
+}
+.rc-offline-banner .icon-sm { flex: none; margin-top: 2px; }
+
+/* Exposure grid: 2×N grid of score rings */
+.rc-exposure-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+}
+.rc-exp-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 12px 8px; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--solid); text-align: center;
+}
+.rc-exp-label { font-size: 12px; font-weight: 700; color: var(--text-2); }
+
+/* Level badges */
+.rc-badge {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 9px;
+  border-radius: 999px; font-size: 11.5px; font-weight: 700;
+}
+.rc-level-high     { background: var(--high-bg);      color: var(--high-ink);     }
+.rc-level-moderate { background: var(--elevated-bg);   color: var(--elevated-ink); }
+.rc-level-low      { background: var(--low-bg);        color: var(--low-ink);      }
+
+/* Per-hazard recommendation card */
+.rc-rec {
+  margin-bottom: 10px; padding: 12px 14px; border: 1px solid var(--border);
+  border-left: 4px solid var(--hc, var(--brand)); border-radius: 14px;
+  background: var(--solid);
+}
+.rc-rec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.rc-rec-title { display: flex; flex-direction: column; gap: 4px; }
+.rc-rec-name { font-size: 15px; font-weight: 700; }
+
+/* Active warning strip */
+.rc-warning {
+  display: flex; align-items: flex-start; gap: 7px; margin: 6px 0 8px;
+  padding: 8px 10px; border-radius: 10px;
+  background: var(--high-bg); color: var(--high-ink); font-size: 13px; font-weight: 550;
+}
+.rc-warning .icon-sm { flex: none; margin-top: 1px; }
+
+/* Nearest place row */
+.rc-place-row {
+  display: flex; align-items: center; gap: 8px; margin: 6px 0 2px;
+  padding: 8px 10px; border-radius: 10px; background: var(--surface-2);
+}
+.rc-place-row .kind-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.rc-place-info { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.rc-place-info b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-place-info span { font-size: 12px; color: var(--text-2); }
+
+/* Advice collapsible */
+.rc-advice { margin-top: 8px; }
+.rc-advice summary {
+  display: flex; align-items: center; gap: 6px; cursor: pointer;
+  color: var(--brand); font-weight: 650; font-size: 13px; list-style: none;
+}
+.rc-advice summary::-webkit-details-marker { display: none; }
+.rc-advice p { margin: 7px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+
+/* Household notes */
+.rc-notes {
+  margin: 8px 0 0; padding: 0 0 0 16px; display: grid; gap: 4px;
+  font-size: 12.5px; color: var(--text-2);
+}
+.rc-notes li { line-height: 1.45; }
+
+/* Preparedness plan */
+.rc-plan {
+  padding: 12px 14px; border-radius: 14px;
+  background: var(--grad-soft); border: 1px solid var(--brand-line);
+}
+.rc-plan p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text); }
+.rc-hint-warn { color: var(--elevated-ink); }
+
+/* Checklist */
+.rc-checklist-section { margin-top: 20px; }
+.rc-cl-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 10px;
+}
+.rc-score { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.rc-score b { font-variant-numeric: tabular-nums; color: var(--text); }
+/* Mini progress bar next to the score */
+.rc-score-pct {
+  display: block; width: 56px; height: 6px; border-radius: 6px;
+  background: var(--surface-3); overflow: hidden; position: relative;
+}
+.rc-score-pct::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; border-radius: 6px;
+  width: var(--pct, 0%); background: var(--brand); transition: width .4s ease;
+}
+
+.rc-cl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rc-cl-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 12px; border-radius: 12px;
+  background: var(--solid); border: 1px solid var(--border);
+  transition: background-color .15s, border-color .15s;
+}
+.rc-cl-item.is-done {
+  background: var(--grad-soft); border-color: var(--brand-line); opacity: .75;
+}
+.rc-cl-item label {
+  display: flex; align-items: flex-start; gap: 8px; flex: 1; cursor: pointer;
+}
+.rc-cl-item input[type="checkbox"] {
+  position: absolute; opacity: 0; width: 0; height: 0;
+}
+.rc-cl-check {
+  flex: none; display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 7px; border: 1.5px solid var(--border-strong);
+  background: var(--solid); color: var(--brand); margin-top: 1px;
+  transition: background-color .15s, border-color .15s;
+}
+.rc-cl-item.is-done .rc-cl-check { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.rc-cl-item:not(.is-done) .rc-cl-check .icon-sm { opacity: 0; }
+.rc-cl-text { font-size: 13px; line-height: 1.45; }
+.rc-cl-item.is-done .rc-cl-text { text-decoration: line-through; color: var(--text-2); }
+.rc-cl-hazard {
+  flex: none; align-self: center; width: 6px; height: 32px;
+  border-radius: 3px; opacity: .55;
+}
+
+/* Outlook list */
+.rc-outlook-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rc-outlook-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--high-bg); border: 1px solid rgba(200,71,47,.2);
+}
+.rc-outlook-item .icon-sm { flex: none; color: var(--high-ink); margin-top: 2px; }
+.rc-outlook-item b { display: block; font-weight: 700; color: var(--text); }
+.rc-outlook-item p { margin: 3px 0 4px; font-size: 12.5px; color: var(--text-2); }
+
+/* Disclaimer */
+.rc-disclaimer { margin-top: 14px; }
+
+@media (max-width: 760px) {
+  .rc-loc-row { flex-direction: column; }
+  .rc-loc-row .btn { width: 100%; }
+  .rc-exposure-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

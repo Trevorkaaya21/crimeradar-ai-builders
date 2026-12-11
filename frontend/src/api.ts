@@ -395,6 +395,38 @@ export interface SafeAreas {
 /** Hazards with an exposure grid (worst-to-safest layer). */
 export const SCORED_HAZARDS = ['tsunami', 'flood', 'earthquake', 'volcano'];
 
+// ---------------------------------------------------------------- ready check
+
+export interface RcHazardExposure { hazard: string; hazardLabel: string; score: number; level: string }
+export interface RcSafeArea { cellId: number; lat: number; lng: number; distanceM: number; score: number; level: string; reason: string }
+export interface RcSafePlace { id: number; name: string; kind: string; kindLabel: string; lat: number; lng: number; distanceM: number; reason: string; score: number | null; level: string | null; address: string | null }
+export interface RcOutlookItem { id: string | number; hazard: string; hazardLabel: string; level: string; title: string; summary: string | null; distanceKm: number }
+export interface RcRecommendation {
+  hazard: string; hazardLabel: string; score: number; level: string; advice: string | null;
+  householdNotes: string[]; areas: RcSafeArea[]; places: RcSafePlace[]; outlook: RcOutlookItem[];
+}
+export interface RcChecklistItem { id: string; text: string; hazard: string }
+export interface RcCheck { passed: boolean; checkedNumbers: number; unsupported: string[]; flaggedWording: string[] }
+export interface ReadyCheckResult {
+  location: { lat: number; lng: number; cellId: number | null; inRegion: boolean };
+  household: { kids: boolean; pets: boolean; mobilityHelp: boolean; noCar: boolean };
+  exposure: RcHazardExposure[];
+  recommendations: RcRecommendation[];
+  outlook: RcOutlookItem[];
+  plan: string;
+  method: 'model' | 'template' | 'template-fallback';
+  attempts: number;
+  check: RcCheck;
+  checklist: RcChecklistItem[];
+  rejectedDraft?: { text: string; check: RcCheck };
+  note: string;
+  disclaimer: string;
+}
+export interface ReadyCheckBody {
+  lat: number; lng: number;
+  household?: { kids?: boolean; pets?: boolean; mobilityHelp?: boolean; noCar?: boolean };
+}
+
 // ---------------------------------------------------------------- the client
 
 // ---- crime reports from users, and the live feed (reports + live 911 dispatches) ----
@@ -458,6 +490,9 @@ export const api = {
     get<HazardZones>(`/api/hazard-zones?hazard=${encodeURIComponent(hazard)}&bbox=${bboxParam(bbox)}`, signal),
   safeAreas: (lat: number, lng: number, hazard: string, signal?: AbortSignal) =>
     post<SafeAreas>('/api/safe-areas', { ...pt({ lat, lng }, 4), hazard, limit: 3 }, signal),
+
+  readyCheck: (body: ReadyCheckBody, signal?: AbortSignal) =>
+    post<ReadyCheckResult>('/api/ready-check', { ...body, lat: round(body.lat, 5), lng: round(body.lng, 5) }, signal),
 };
 
 /** Shared with the simulator page, so it gets the same wake-up handling. */

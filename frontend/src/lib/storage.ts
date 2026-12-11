@@ -17,6 +17,7 @@ export interface TripRecord {
 const KEY = {
   prefs: 'crimeradar.prefs.v1', places: 'crimeradar.places.v1', trips: 'crimeradar.trips.v1',
   ui: 'crimeradar.ui.v1', contacts: 'crimeradar.contacts.v1', walkPrefs: 'crimeradar.walkprefs.v1', walk: 'crimeradar.walk.v1',
+  readyCheck: 'crimeradar.readycheck.v1',
 };
 export const DEFAULT_PREFS: Prefs = { mode: 'walk', preference: 'balanced', alerts: true };
 
@@ -127,4 +128,37 @@ export function loadWalkSession(): StoredWalk | null {
 export const saveWalkSession = (s: StoredWalk) => writeJson(KEY.walk, s);
 export function clearWalkSession() {
   try { localStorage.removeItem(KEY.walk); } catch { /* storage blocked: nothing to clear */ }
+}
+
+// ---------- Ready Check ----------
+
+export interface RcChecklistState {
+  /** id -> checked */
+  checked: Record<string, boolean>;
+}
+
+export interface ReadyCheckCache {
+  /** The plan text shown when offline. */
+  plan: string;
+  /** Short address label entered by the user. */
+  addressLabel: string;
+  /** Epoch ms when the check was last run. */
+  savedAt: number;
+  /** Serialised checklist items for offline display. */
+  checklist: { id: string; text: string; hazard: string }[];
+  /** Which checklist item ids are ticked. */
+  checked: Record<string, boolean>;
+}
+
+export function loadReadyCheck(): ReadyCheckCache | null {
+  return readJson<ReadyCheckCache | null>(KEY.readyCheck, null);
+}
+
+export function saveReadyCheck(cache: ReadyCheckCache) {
+  writeJson(KEY.readyCheck, cache);
+}
+
+export function saveReadyCheckChecked(checked: Record<string, boolean>) {
+  const existing = loadReadyCheck();
+  if (existing) writeJson(KEY.readyCheck, { ...existing, checked });
 }
